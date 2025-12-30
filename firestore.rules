@@ -1,0 +1,235 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * # Core Philosophy
+     * This ruleset enforces a strict user-ownership model. All data is scoped
+     * to a specific user, and access is granted only to the authenticated user
+     * who owns that data. The default policy is to deny all access, with
+     * specific permissions granted on a per-collection basis.
+     *
+     * # Data Structure
+     * The data is organized hierarchically, with all user-related information
+     * stored in subcollections under a top-level `/users/{userId}` document.
+     * This structure naturally aligns with path-based security, making the
+     * rules simple, performant, and easy to understand.
+     *
+     * # Key Security Decisions
+     * - **No Global Access**: There are no admin roles or public collections.
+     * - **User Listing Disabled**: It is not possible to query the list of all users.
+     * - **Path-Based Security**: Access is determined by matching the `{userId}` in
+     *   the document path with the authenticated user's UID (`request.auth.uid`).
+     * - **Denormalization for Authorization**: Subcollections like `gps_sessions` and
+     *   `transactions` contain a denormalized `userId` field. These rules enforce
+     *   that this field is correctly set on creation and remains immutable,
+     *   ensuring data integrity and straightforward authorization without costly
+     *   database lookups.
+     * - **Self-Contained User Data**: All of a user's data, including settings and
+     *   activity, is nested under their own user document path. This prevents
+     *   data leakage and simplifies client-side queries.
+     */
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the primary function for verifying document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * For update/delete operations, checks that the document exists and that
+     * the authenticated user is the owner.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * On create, validates that the incoming document's 'id' field matches
+     * the user's UID, ensuring relational integrity for the root user document.
+     */
+    function validatesUserIdOnCreate(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * On update, ensures the 'id' field of a user document cannot be changed.
+     */
+    function ensuresUserIdIsImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * On create, validates that a denormalized ownership field (e.g., 'userId')
+     * in a subcollection document matches the parent document's owner ID.
+     */
+    function validatesOwnerFieldOnCreate(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * On update, ensures that a denormalized ownership field in a subcollection
+     * document is immutable.
+     */
+    function ensuresOwnerFieldIsImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile documents. Users can create and manage their own
+     *              profile, but cannot see or interact with other users' profiles.
+     * @path /users/{userId}
+     * @allow (create) A new user signing up, creating their own document `/users/user_abc`.
+     * @allow (get) A signed-in user (`user_abc`) reading their own profile.
+     * @deny (list) Any user attempting to get a list of all application users.
+     * @deny (delete) A user trying to delete their own account document.
+     * @principle Enforces self-creation and strict ownership of the root user document.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && validatesUserIdOnCreate(userId);
+      allow update: if isExistingOwner(userId) && ensuresUserIdIsImmutable();
+      allow delete: if false;
+    }
+
+    /**
+     * @description Manages a user's private GPS session records.
+     * @path /users/{userId}/gps_sessions/{gpsSessionId}
+     * @allow (create) A signed-in user (`user_abc`) creating a new GPS entry under their own path.
+     * @allow (list) User `user_abc` querying for all their own GPS data.
+     * @deny (get) User `user_xyz` trying to read a GPS entry from `/users/user_abc/gps_sessions/{gpsSessionId}`.
+     * @principle Restricts access to a user's own data tree and validates relational integrity.
+     */
+    match /users/{userId}/gps_sessions/{gpsSessionId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && validatesOwnerFieldOnCreate(userId);
+      allow update: if isExistingOwner(userId) && ensuresOwnerFieldIsImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages a user's private VPN data usage records.
+     * @path /users/{userId}/vpn_data/{vpnDataId}
+     * @allow (create) A signed-in user (`user_abc`) creating a new VPN entry under their own path.
+     * @allow (list) User `user_abc` querying for all their own VPN data.
+     * @deny (get) User `user_xyz` trying to read a VPN entry from `/users/user_abc/vpn_data/{vpnDataId}`.
+     * @principle Restricts access to a user's own data tree and validates relational integrity.
+     */
+    match /users/{userId}/vpn_data/{vpnDataId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && validatesOwnerFieldOnCreate(userId);
+      allow update: if isExistingOwner(userId) && ensuresOwnerFieldIsImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages a user's private WiFi data usage records.
+     * @path /users/{userId}/wifi_data/{wifiDataId}
+     * @allow (create) A signed-in user (`user_abc`) creating a new WiFi entry under their own path.
+     * @allow (list) User `user_abc` querying for all their own WiFi data.
+     * @deny (get) User `user_xyz` trying to read a WiFi entry from `/users/user_abc/wifi_data/{wifiDataId}`.
+     * @principle Restricts access to a user's own data tree and validates relational integrity.
+     */
+    match /users/{userId}/wifi_data/{wifiDataId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && validatesOwnerFieldOnCreate(userId);
+      allow update: if isExistingOwner(userId) && ensuresOwnerFieldIsImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages a user's private financial transaction records.
+     * @path /users/{userId}/transactions/{transactionId}
+     * @allow (create) A signed-in user (`user_abc`) creating a new transaction under their own path.
+     * @allow (list) User `user_abc` querying for their own transaction history.
+     * @deny (get) User `user_xyz` trying to read a transaction from `/users/user_abc/transactions/{transactionId}`.
+     * @principle Restricts access to a user's own data tree and validates relational integrity.
+     */
+    match /users/{userId}/transactions/{transactionId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && validatesOwnerFieldOnCreate(userId);
+      allow update: if isExistingOwner(userId) && ensuresOwnerFieldIsImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+    
+    /**
+     * @description Manages a user's bank account records.
+     * @path /users/{userId}/bank_accounts/{bankAccountId}
+     * @allow (create) User `user_abc` adding a new bank account.
+     * @allow (list) User `user_abc` listing their own bank accounts.
+     * @deny (get) User `user_xyz` trying to read a bank account from another user.
+     * @principle Restricts access to a user's own data tree and validates relational integrity.
+     */
+    match /users/{userId}/bank_accounts/{bankAccountId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isExistingOwner(userId);
+        allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages a user's profile settings document.
+     * @path /users/{userId}/profile_settings/{profileSettingsId}
+     * @allow (update) User `user_abc` updating their own profile settings.
+     * @allow (get) User `user_abc` reading their own profile settings.
+     * @deny (create) User `user_xyz` trying to create settings for user `user_abc`.
+     * @principle Restricts access to a user's own data tree using path-based ownership.
+     */
+    match /users/{userId}/profile_settings/{profileSettingsId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages a user's mail settings document.
+     * @path /users/{userId}/mail_settings/{mailSettingsId}
+     * @allow (update) User `user_abc` updating their own mail settings.
+     * @allow (get) User `user_abc` reading their own mail settings.
+     * @deny (create) User `user_xyz` trying to create settings for user `user_abc`.
+     * @principle Restricts access to a user's own data tree using path-based ownership.
+     */
+    match /users/{userId}/mail_settings/{mailSettingsId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages a user's bank settings document.
+     * @path /users/{userId}/bank_settings/{bankSettingsId}
+     * @allow (update) User `user_abc` updating their own bank settings.
+     * @allow (get) User `user_abc` reading their own bank settings.
+     * @deny (create) User `user_xyz` trying to create settings for user `user_abc`.
+     * @principle Restricts access to a user's own data tree using path-based ownership.
+     */
+    match /users/{userId}/bank_settings/{bankSettingsId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+  }
+}
+    

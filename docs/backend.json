@@ -1,0 +1,457 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Smart GPS application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName"
+      ]
+    },
+    "GPSData": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GPSData",
+      "type": "object",
+      "description": "Represents GPS data recorded for a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the GPS data record."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N GPSData)"
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude coordinate of the GPS location."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude coordinate of the GPS location."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the GPS data was recorded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "latitude",
+        "longitude",
+        "timestamp"
+      ]
+    },
+    "VPNData": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VPNData",
+      "type": "object",
+      "description": "Represents VPN data usage recorded for a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the VPN data record."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N VPNData)"
+        },
+        "dataUsage": {
+          "type": "number",
+          "description": "Amount of data used during the VPN session (in MB)."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the VPN data usage was recorded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "dataUsage",
+        "timestamp"
+      ]
+    },
+    "WiFiData": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WiFiData",
+      "type": "object",
+      "description": "Represents WiFi data usage recorded for a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WiFi data record."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N WiFiData)"
+        },
+        "dataUsage": {
+          "type": "number",
+          "description": "Amount of data used during the WiFi session (in MB)."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the WiFi data usage was recorded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "dataUsage",
+        "timestamp"
+      ]
+    },
+    "Transaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Transaction",
+      "type": "object",
+      "description": "Represents a financial transaction (earning, deduction, withdrawal) for a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the transaction."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Transaction)"
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of transaction (e.g., 'earning', 'deduction', 'withdrawal')."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount of the transaction."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the transaction occurred.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "type",
+        "amount",
+        "timestamp"
+      ]
+    },
+    "BankAccount": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BankAccount",
+      "type": "object",
+      "description": "Represents a user's bank account information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the bank account."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N BankAccount)"
+        },
+        "bankName": {
+          "type": "string",
+          "description": "Name of the bank."
+        },
+        "accountNumber": {
+          "type": "string",
+          "description": "User's account number."
+        },
+        "swiftCode": {
+          "type": "string",
+          "description": "SWIFT code of the bank."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "bankName",
+        "accountNumber",
+        "swiftCode"
+      ]
+    },
+    "ProfileSettings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ProfileSettings",
+      "type": "object",
+      "description": "Represents user profile settings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for profile settings."
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL of the user's profile picture.",
+          "format": "uri"
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "User's preferred language."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "MailSettings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MailSettings",
+      "type": "object",
+      "description": "Represents user mail settings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for mail settings."
+        },
+        "notificationEnabled": {
+          "type": "boolean",
+          "description": "Indicates if notifications are enabled."
+        },
+        "marketingEmailsEnabled": {
+          "type": "boolean",
+          "description": "Indicates if marketing emails are enabled."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "BankSettings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BankSettings",
+      "type": "object",
+      "description": "Represents user bank settings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for bank settings."
+        },
+        "defaultWithdrawalAccount": {
+          "type": "boolean",
+          "description": "Indicates if this is the default withdrawal account."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information.  Authorization is based on matching {userId} to request.auth.uid.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/gps_sessions/{gpsSessionId}",
+        "definition": {
+          "entityName": "GPSData",
+          "schema": {
+            "$ref": "#/backend/entities/GPSData"
+          },
+          "description": "Stores GPS data for each user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "gpsSessionId",
+              "description": "The unique identifier of the GPS data record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/vpn_data/{vpnDataId}",
+        "definition": {
+          "entityName": "VPNData",
+          "schema": {
+            "$ref": "#/backend/entities/VPNData"
+          },
+          "description": "Stores VPN data usage for each user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "vpnDataId",
+              "description": "The unique identifier of the VPN data record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/wifi_data/{wifiDataId}",
+        "definition": {
+          "entityName": "WiFiData",
+          "schema": {
+            "$ref": "#/backend/entities/WiFiData"
+          },
+          "description": "Stores WiFi data usage for each user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "wifiDataId",
+              "description": "The unique identifier of the WiFi data record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/transactions/{transactionId}",
+        "definition": {
+          "entityName": "Transaction",
+          "schema": {
+            "$ref": "#/backend/entities/Transaction"
+          },
+          "description": "Stores transaction data for each user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "transactionId",
+              "description": "The unique identifier of the transaction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/bank_accounts/{bankAccountId}",
+        "definition": {
+          "entityName": "BankAccount",
+          "schema": {
+            "$ref": "#/backend/entities/BankAccount"
+          },
+          "description": "Stores bank account information for each user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "bankAccountId",
+              "description": "The unique identifier of the bank account record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/profile_settings/{profileSettingsId}",
+        "definition": {
+          "entityName": "ProfileSettings",
+          "schema": {
+            "$ref": "#/backend/entities/ProfileSettings"
+          },
+          "description": "Stores profile settings for each user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "profileSettingsId",
+              "description": "The unique identifier of the profile settings record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/mail_settings/{mailSettingsId}",
+        "definition": {
+          "entityName": "MailSettings",
+          "schema": {
+            "$ref": "#/backend/entities/MailSettings"
+          },
+          "description": "Stores mail settings for each user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "mailSettingsId",
+              "description": "The unique identifier of the mail settings record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/bank_settings/{bankSettingsId}",
+        "definition": {
+          "entityName": "BankSettings",
+          "schema": {
+            "$ref": "#/backend/entities/BankSettings"
+          },
+          "description": "Stores bank settings for each user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "bankSettingsId",
+              "description": "The unique identifier of the bank settings record."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, DBAC, and support secure list operations (QAPs) while adhering to the principle of Structural Segregation. User-owned data (GPS, VPN, WiFi data, transactions) is stored under the `/users/{userId}` path to leverage path-based ownership.  All data directly related to user is nested in user path (GPS, VPN, WiFi data, transactions). Profile, Mail, and Bank settings are also located at User level. This approach simplifies security rules, eliminating the need for complex `get()` calls, and allows atomic operations. The design denormalizes the 'userId' into each subcollection document, enabling rules to authorize based solely on the path and `request.auth.uid`. This addresses authorization independence and avoids the use of custom claims (DBAC).\n\nThe design also allows for very performant queries and does not violate the rule that *Rules are not Filters*. All read operations on `/users/{userId}/gps_sessions/{gpsSessionId}` can be done securely using the path, because the design mandate of *Authorization Independence*, which is accomplished through denormalization, is being met. Additionally, all writes operations can be validated using the request object."
+  }
+}
